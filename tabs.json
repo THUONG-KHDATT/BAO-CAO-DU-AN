@@ -1,0 +1,20 @@
+{
+ "icons": {
+  "01": "<svg viewBox=\"0 0 24 24\"><ellipse cx=\"12\" cy=\"12\" rx=\"10\" ry=\"6.5\"/><ellipse cx=\"12\" cy=\"12\" rx=\"5.5\" ry=\"3\"/><path d=\"M12 5.5v13\"/></svg>",
+  "02": "<svg viewBox=\"0 0 24 24\"><path d=\"M7 21h7M10.5 21V4M3 4h18M3 4l7.5-2.5L18 4M17 4v8M15 12h4v3a2 2 0 0 1-4 0z\"/></svg>",
+  "03": "<svg viewBox=\"0 0 24 24\"><path d=\"M4.5 15a7.5 7.5 0 0 1 15 0M3 15h18v3.5H3zM12 7.5V15M8 20.5h8\"/></svg>",
+  "04": "<svg viewBox=\"0 0 24 24\"><path d=\"M3 20h18M4.5 20L12 5l7.5 15M8 14h8M12 5v15\"/></svg>",
+  "05": "<svg viewBox=\"0 0 24 24\"><path d=\"M12 2.5l7.5 4.3v8.4L12 19.5l-7.5-4.3V6.8z\"/><circle cx=\"12\" cy=\"11\" r=\"3\"/><path d=\"M12 19.5v2\"/></svg>",
+  "06": "<svg viewBox=\"0 0 24 24\"><rect x=\"8\" y=\"12\" width=\"8\" height=\"8\" rx=\"1.2\"/><path d=\"M12 12V3M8.5 6.5L12 3l3.5 3.5M5 21h14\"/></svg>",
+  "07": "<svg viewBox=\"0 0 24 24\"><path d=\"M9.5 3h5v13h-5zM3.5 16h17v3.5h-17zM6 19.5v2M18 19.5v2\"/></svg>"
+ },
+ "labels": {
+  "01": "Tổng quan",
+  "02": "Thiết bị cẩu",
+  "03": "Nhân lực",
+  "04": "Lắp dựng",
+  "05": "Nghiệm thu bu lông",
+  "06": "Kích rút",
+  "07": "Chân PIN"
+ }
+}
