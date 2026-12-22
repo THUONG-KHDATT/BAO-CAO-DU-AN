@@ -420,8 +420,51 @@ def render_sheet(z, wb, name, part, area, theme, dxfs, adir):
                         draw.append(f'<div class="xl-chart" style="{pos}">{svg}</div>')
             elif sp is not None:
                 draw.append(render_shape(sp, pos, theme))
+            elif an.find(q(XDR, "grpSp")) is not None:
+                draw.append(render_group(an.find(q(XDR, "grpSp")), pos, theme))
     body = "".join(fills) + "".join(lines) + "".join(texts) + "".join(draw)
     return dict(html=body, w=W, h=H, vals=vals)
+
+
+PUA = {0xf096: '◆', 0xf097: '◆', 0xf076: '❖'}
+
+
+def _xf(el):
+    """a:xfrm cua mot hinh/nhom -> (off, ext, chOff, chExt, rot, flipH, flipV) don vi EMU."""
+    xf = el.find(".//" + q(A, "xfrm"))
+    if xf is None: return None
+    def g(n, a, b):
+        e = xf.find(q(A, n))
+        return (float(e.get(a)), float(e.get(b))) if e is not None else None
+    return (g("off", "x", "y"), g("ext", "cx", "cy"), g("chOff", "x", "y"), g("chExt", "cx", "cy"),
+            int(xf.get("rot", "0")) / 60000.0, xf.get("flipH") == "1", xf.get("flipV") == "1")
+
+
+def render_group(grp, pos, theme):
+    """Nhom hinh (grpSp): ve de quy, cac hinh con dat theo ti le % trong khung cua nhom."""
+    gp = grp.find(q(XDR, "grpSpPr"))
+    xf = _xf(gp) if gp is not None else None
+    tr = ""
+    if xf:
+        _, _, _, _, rot, fh, fv = xf
+        if rot or fh or fv:
+            tr = f"transform:rotate({rot:.1f}deg) scale({-1 if fh else 1},{-1 if fv else 1});transform-origin:50% 50%;"
+    out = []
+    if xf and xf[2] and xf[3] and xf[3][0] > 0 and xf[3][1] > 0:
+        co, ce = xf[2], xf[3]
+        for c in grp:
+            tag = c.tag.split("}")[1]
+            if tag not in ("sp", "grpSp"): continue
+            cx = _xf(c.find(q(XDR, "grpSpPr")) if tag == "grpSp" else c.find(q(XDR, "spPr")))
+            if not cx or not cx[0] or not cx[1]: continue
+            (ox, oy), (ew, eh) = cx[0], cx[1]
+            cp = (f"left:{(ox-co[0])/ce[0]*100:.3f}%;top:{(oy-co[1])/ce[1]*100:.3f}%;"
+                  f"width:{ew/ce[0]*100:.3f}%;height:{eh/ce[1]*100:.3f}%")
+            if tag == "grpSp":
+                out.append(render_group(c, cp, theme))
+            else:
+                out.append(render_shape(c, cp, theme))
+    return f'<div class="xl-grp" style="position:absolute;{pos};{tr}">{"".join(out)}</div>'
 
 
 def render_shape(sp, pos, theme):
@@ -439,6 +482,21 @@ def render_shape(sp, pos, theme):
         prst = geom.get("prst") if geom is not None else "rect"
     else:
         line, prst = None, "rect"
+    if spr is not None and prst in ("frame", "halfFrame") and fill:
+        gd = {g.get("name"): int(g.get("fmla").split()[-1]) for g in spr.iter(q(A, "gd"))}
+        xe = _xf(sp.find(q(XDR, "spPr")))
+        cw, ch = (xe[1] if xe and xe[1] else (100.0, 100.0))
+        ss = min(cw, ch)
+        if prst == "frame":
+            t = ss * gd.get("adj1", 12500) / 100000
+            poly = (f'<path fill-rule="evenodd" d="M0 0H{cw:.0f}V{ch:.0f}H0Z M{t:.0f} {t:.0f}V{ch-t:.0f}H{cw-t:.0f}V{t:.0f}Z" fill="{fill}"/>')
+        else:
+            y1 = ss * gd.get("adj1", 33333) / 100000
+            x1 = ss * gd.get("adj2", 33333) / 100000
+            x2 = max(x1, cw - y1); y2 = max(y1, ch - x1)
+            poly = f'<polygon points="0,0 {cw:.0f},0 {x2:.0f},{y1:.0f} {x1:.0f},{y1:.0f} {x1:.0f},{y2:.0f} 0,{ch:.0f}" fill="{fill}"/>'
+        return (f'<div class="xl-shape" style="position:absolute;{pos}"><svg width="100%" height="100%" viewBox="0 0 {cw:.0f} {ch:.0f}" '
+                f'preserveAspectRatio="none" style="display:block;overflow:visible">{poly}</svg></div>')
     rad = "border-radius:50%;" if prst == "ellipse" else ("border-radius:8px;" if prst in ("roundRect",) else "")
     tx = sp.find(q(XDR, "txBody"))
     inner = ""
@@ -466,7 +524,7 @@ def render_shape(sp, pos, theme):
                         if c: css.append(f"color:{c}")
                         lt = rp.find(q(A, "latin"))
                         if lt is not None and lt.get("typeface"): css.append(f"font-family:{font_family(lt.get('typeface'))}")
-                    runs.append(f'<span style="{";".join(css)}">{esc(t.text)}</span>')
+                    runs.append(f'<span style="{";".join(css)}">{esc(t.text.translate(PUA)).replace('◆','<span style="font-size:.55em;vertical-align:middle">◆</span>').replace('❖','<span style="font-size:.7em;vertical-align:middle">❖</span>')}</span>')
             paras.append(f'<div style="text-align:{al};white-space:pre-wrap">{"".join(runs) or "&nbsp;"}</div>')
         inner = "".join(paras)
     st = f"{pos};display:flex;flex-direction:column;justify-content:{anchor};overflow:hidden;{rad}"
