@@ -23,6 +23,12 @@ DEPT = "PHÒNG KẾ HOẠCH DỰ ÁN TRUNG TÂM"
 PROJECT = "DỰ ÁN: 10626-051_SVĐ VINFAST TRỐNG ĐỒNG"
 TAB_NAMES = {"00": "Tổng quan", "01": "Thiết bị cẩu", "02": "Nhân lực", "03": "Lắp dựng",
              "04": "Nghiệm thu bu lông", "05": "Kích rút", "06": "Chân PIN"}
+# Tieu de day du hien tren thanh do o trang tong the (sua tuy y)
+TITLES = {"00": "Tổng quan", "01": "Theo dõi thiết bị cẩu chính theo biện pháp thi công",
+          "02": "Nhân lực thi công (ca ngày / ca đêm)", "03": "Khối lượng lắp dựng kết cấu thép (tấn)",
+          "04": "Nghiệm thu siết lực bulong theo 2 tuần",
+          "05": "Theo dõi huy động thiết bị kích rút, bơm, cáp dự ứng lực (Freyssinet) – đánh giá mốc lifting",
+          "06": "Hoàn thành chân PIN, support & dàn đuôi main truss"}
 SHOW_DATA_SHEETS = False     # True = lay ca sheet hien nhung khong co vung in (du lieu tho)
 MAX_CELLS = 40000            # bo qua sheet qua lon
 SKIP_SHEETS = []             # ten sheet muon bo them, vd ["Capnhat tuan"]
@@ -100,7 +106,7 @@ def make_page(mode, tabs, sections, css, logo, report_date, now, L):
             cards = "".join(
                 (f'<div class="subttl">{esc(sn)}</div>' if len(subs) > 1 else "") + h.replace("{HID}", "")
                 for sn, h in zip(subs, sh))
-            panels.append(f'<section class="panel" id="p{nn}"><div class="secband"><span>{nn}</span> {esc(lb)}'
+            panels.append(f'<section class="panel" id="p{nn}"><div class="secband"><span>{nn}</span><b>{esc(TITLES.get("%02d" % (int(nn) - 1), lb))}</b>'
                           f'<a href="chi-tiet.html#t{nn}">Xem chi tiết ›</a></div><div class="stage">{cards}</div></section>')
         else:
             subbtn = "".join(f'<button data-k="{i}" class="{"on" if i == 0 else ""}">{esc(s)}</button>' for i, s in enumerate(subs))
@@ -115,7 +121,7 @@ def make_page(mode, tabs, sections, css, logo, report_date, now, L):
         nav = '<a class="navlink" href="index.html">📊 Xem tổng thể 1 trang</a>'
         title0 = "BÁO CÁO TỔNG QUAN"
         zoombar = ""
-    extra = ".stage{overflow-x:auto}.holder{will-change:transform}.navlink{color:#fff;font-weight:700;font-size:13.5px;text-decoration:none;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:3px 10px;margin-right:8px;white-space:nowrap;display:flex;align-items:center}.secband{background:linear-gradient(90deg,#8c0010,#c00018);color:#fff;font-weight:700;font-size:17px;padding:7px 16px;margin:18px 0 10px;display:flex;align-items:center;gap:10px}.secband span{background:#f6cf4a;color:#8c0010;border-radius:50%;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;font-size:14px}.secband a{margin-left:auto;color:#ffe680;font-size:13px;text-decoration:none}.subttl{font-weight:700;color:#8c0010;margin:12px 0 6px;font-size:14px}.stage .sheet{margin-bottom:14px}.allz{padding:6px 16px;justify-content:flex-end}.panel{scroll-margin-top:var(--sh,150px)}"
+    extra = ".stage{overflow-x:auto}.holder{will-change:transform}.navlink{color:#fff;font-weight:700;font-size:13.5px;text-decoration:none;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:3px 10px;margin-right:8px;white-space:nowrap;display:flex;align-items:center}.secband{background:linear-gradient(90deg,#8c0010,#c00018);color:#fff;font-weight:700;font-size:17px;padding:7px 16px;margin:18px 0 10px;display:flex;align-items:center;gap:10px}.secband b{font-weight:700;color:#fff;text-transform:none;font-size:16px;line-height:1.25}.secband span{flex:none;background:#f6cf4a;color:#8c0010;border-radius:50%;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;font-size:14px}.secband a{margin-left:auto;color:#ffe680;font-size:13px;text-decoration:none}.subttl{font-weight:700;color:#8c0010;margin:12px 0 6px;font-size:14px}.stage .sheet{margin-bottom:14px}.allz{padding:6px 16px;justify-content:flex-end}.panel{scroll-margin-top:var(--sh,150px)}"
     html = f"""<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Báo cáo điều hành – {esc(PROJECT.replace('DỰ ÁN: ',''))}</title><style>
 {css}
 </style><style>{extra}</style></head><body>
