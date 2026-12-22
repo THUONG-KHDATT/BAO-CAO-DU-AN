@@ -36,7 +36,7 @@ jobs:
         run: |
           git config user.name  "bao-cao-bot"
           git config user.email "bao-cao-bot@users.noreply.github.com"
-          git add index.html assets
+          git add index.html chi-tiet.html assets
           if git diff --cached --quiet; then
             echo "Khong co thay doi"
           else
